@@ -1,0 +1,63 @@
+# Original specification archive
+/Patoma-MVP-*.zip
+
+# Secrets and machine-specific state
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
+.aws/
+.ssh/
+.secrets/
+secrets/
+credentials/
+credentials.json
+/config/local/
+*.local
+*.local.*
+compose.override.yml
+compose.override.yaml
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Household settings live under config; commit only sanitized examples there.
+/config/*
+!/config/*.example.*
+/config/*.example.*/
+
+# Household data, private prompts, exports, backups, and logs
+/data/
+/agent/prompts/local/
+attachments/
+uploads/
+backups/
+exports/
+logs/
+*.log
+*.log.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local dependencies and build outputs
+node_modules/
+.svelte-kit/
+dist/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store

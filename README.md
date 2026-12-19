@@ -1,19 +1,35 @@
-# Patoma
+# PATOMA
+
 A little more room for life. — 暮らしに、もう少し余白を。
 
-家庭を管理するAIではなく、家庭に参加するAI。夫婦とAIコンパニオン Sora が日常会話を通じて生活を支援する。手動入力と管理操作を極力減らす。人間は会話し、AIが整理し、人間が承認する。
+**PATOMA（パトマ）** は、家族向けAIコンパニオンの開発と、小型LLM・専用エージェントハーネスの研究を進めるOSSプロジェクトです。家族の会話から予定やタスクを整理し、手入力や管理の負担を減らすことを目指します。AIが変更を提案し、人が内容を確かめて承認します。
 
-Sonohito DevelopmentによるOSS公開予定のプロジェクト。ソフトウェアは公開し、各家庭の稼働環境とデータは非公開とする。keel foundryとは独立。Ownerが意思決定し、ChatGPTが設計支援、Codexが実装・検証を担当する。
+**開発初期段階**です。現在の成果は設計仕様と、Raspberry Pi 5 上で小型LLMと専用エージェントハーネスを組み合わせた検証です。利用者向けアプリは設計段階にあります。
 
-- REQUIREMENTS.md: MVP要件
-- ARCHITECTURE.md: 技術構成案
-- AGENTS.md: 開発指針
-- ROADMAP.md: 実装順序・受入条件
+## 開発方針
 
-本書群は設計ベースライン v0.2。未検証の技術選定は確定事項ではない。
+- **Build in Public** — 完成前から、設計判断、実験結果、失敗とその後の変更をGitHubで共有する方針です。
+- **Local-first / Self-hosted / Privacy-first** — 推論と保存は各家庭の環境を基本とします。外部連携は送信内容を明示し、家庭内データや実設定は各家庭で管理します。検証には架空の会話だけを使います。
+- **名称** — 正式プロダクト名は PATOMA（Papa to Mama）。リポジトリ・ディレクトリ・パッケージ名は `patoma`。AIコンパニオンの **Sora（ソラ）は暫定名称（Working Name）** です。各家庭で表示名と呼び出し名を変更できる設計です。商標確認は未完了です。
 
-## Project identity
-- Patoma（パトマ）: Papa to Mama。リポジトリ名 `patoma`。
-- Sora（ソラ）: 標準コンパニオン名。各家庭で変更可能とする。
-- Open-source / Local-first / Self-hosted。ライセンスは公開前にOwnerが決定する。
-- 商標・名称の正式確認は未完了。
+**Sonohito AI & Development** が PATOMA を開発・管理しています。
+
+## ライセンスと参加方法
+
+PATOMA は [Apache License 2.0](LICENSE)（SPDX `Apache-2.0`）を採用しています。外部LLM、量子化モデル、実行環境には[各提供元の条件](THIRD_PARTY.md)が適用されます。
+
+[貢献方法](CONTRIBUTING.md) · [脆弱性の報告](SECURITY.md) · [ライセンス選定の背景](docs/adr/0003-apache-2.md)
+
+## 研究と設計を読む
+
+現在は Raspberry Pi 5 を基準とする Self-hosted 版に集中しています。
+
+- [開発記録と記録方法](docs/development/README.md) · [技術判断の一覧（ADR）](docs/adr/README.md)
+- [v0.1 — 予備測定・小型モデル比較・互換性](docs/research/llm-v01.md) · [v0.2 — ハーネス適合性](docs/research/llm-v02.md) · [実験の再現手順](benchmarks/llm/README.md)
+- 設計ベースライン v0.2 — [MVP要件](REQUIREMENTS.md) · [構成案](ARCHITECTURE.md) · [ロードマップ](ROADMAP.md) · [開発指針](AGENTS.md)
+
+## English overview
+
+PATOMA is an early-stage, local-first, self-hosted and privacy-first family AI project. It aims to turn everyday conversations into proposed schedules and tasks that people review and approve. **PATOMA** is the official product name. **Sora** is a working name for a configurable companion.
+
+We plan to build in public, sharing design decisions, experiments and failures while keeping household data private. The repository currently contains specifications and small-LLM benchmarks with a dedicated agent harness. Sonohito AI & Development develops and maintains PATOMA under the [Apache License 2.0](LICENSE). [External models and runtimes](THIRD_PARTY.md) have their own terms. We are focusing on the self-hosted edition for Raspberry Pi 5. Both research reports above include English summaries.

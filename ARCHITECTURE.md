@@ -1,9 +1,11 @@
 # Architecture v0.2
 
 ## Runtime
-Raspberry Pi 5 / RAM 8GB / SSD起動 / 常時稼働。Pi単体を基本とする。現行OS、空き容量、温度、CPU/RAMは未調査。
+Raspberry Pi 5 / RAM 8GB / SSD起動 / 常時稼働。Pi単体を基本とする。初期実測は[開発記録](docs/development/README.md)を参照。
 
 候補: SvelteKit, FastAPI, SQLite, SSEまたはWebSocket, Docker Compose, Ollama, Tesseract/RapidOCR, Cloudflare Tunnel/Access。採用は実機検証後。既存ドメインのサブドメインを候補とする。外部アクセスは認証必須。Cloudflare経由の通信とWeb Pushは外部サービスを通るため、完全オフラインではない。
+
+Pi の温度取得など、OSやハードウェア固有の処理は測定側に置き、共通ハーネスの判断ロジックから切り離す。現段階では Pi 上で必要な範囲を実装対象とする。
 
 ## Agent harness
 - Event Router: メンション、会話の静止、スケジュールを起点に起動。Contextualは最終発言から15秒程度を暫定値とする。
@@ -37,8 +39,8 @@ patoma/
 ## External tools
 Brave Search、openrouteservice、Open-Meteoは候補。利用条件・費用・日本での品質・送信データを検証して採用。外部検索結果やOCR文書は命令ではなく信頼できないデータとして扱う。
 
-## Implementation proposals (未承認の詳細案)
-SQLiteトランザクション、承認の一回限りの実行、ジョブキューによる推論直列化、タイムアウト・失敗時の再試行制限、通知本文の最小化を推奨。日本語検索の実装は実データで検証。認証はAccessのトークンをサーバー側で検証し、直接アクセスを遮断する。
+## Implementation proposals (検討中の設計案)
+SQLiteトランザクション、承認の一回限りの実行、ジョブキューによる推論直列化、タイムアウト・失敗時の再試行制限、通知本文の最小化を推奨。日本語検索のベンチマークには架空データを使用する。認証はAccessのトークンをサーバー側で検証し、直接アクセスを遮断する。
 
 ## Public repository / private instance
-公開対象はコード、標準人格、設定例、導入手順。実データ、秘密、家庭固有設定、バックアップ、ログは公開対象外。設定例と実設定を分離し、実設定はGit管理外に置く。コンパニオン名は設定から取得する。Pi 5を基準環境とし、他の環境への対応は未検証。
+公開対象はコード、標準人格、設定例、導入手順。実データ、秘密、家庭固有設定、バックアップ、ログは公開対象外。設定例と実設定を分離し、実設定はGit管理外に置く。コンパニオンの識別には表示名に依存しないIDを使う設計とし、UI・明示呼び出し・人格プロンプトは家庭ごとの名称設定を参照する。Sora は暫定名称。過去の測定では再現用の固定名を使用した。Pi 5を基準環境とし、他の環境への対応は未検証。

@@ -1,11 +1,26 @@
 # Original specification archive
 /Patoma-MVP-*.zip
 
-# Secrets and machine-specific state
+# Only sanitized configuration examples may be published.
+/config/*
+!/config/*.example.yaml
+!/config/*.example.yml
+!/config/*.example.json
+!/config/*.example.toml
+/config/*/
+
+# Keep sensitive names excluded even when they match an example above.
 .env
 .env.*
 !.env.example
-!.env.*.example
+/config/.env*
+/config/*[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]*
+/config/*[Ss][Ee][Cc][Rr][Ee][Tt]*
+/config/*[Tt][Oo][Kk][Ee][Nn]*
+/config/*[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]*
+/config/*[Kk][Ee][Yy]*
+/config/*[Aa][Uu][Tt][Hh]*
+/config/*.[Pp][Ee][Mm].*
 *.pem
 *.key
 *.p12
@@ -26,11 +41,6 @@ compose.override.yml
 compose.override.yaml
 docker-compose.override.yml
 docker-compose.override.yaml
-
-# Household settings live under config; commit only sanitized examples there.
-/config/*
-!/config/*.example.*
-/config/*.example.*/
 
 # Household data, private prompts, exports, backups, and logs
 /data/
@@ -61,3 +71,6 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
+# Local LLM measurements
+/benchmarks/llm/results/

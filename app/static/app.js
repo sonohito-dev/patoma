@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {name: '', messages: [], items: []};
+const state = {name: '', messages: [], items: [], users: [], proposals: [], user_id:null};
 let polling = false;
 let view = 'chat', editing = null, serial = 0, timer, pendingMessage;
 const localDate = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
@@ -24,6 +24,7 @@ async function request(path, data) {
 function signedOut() {
   ++serial;
   clearInterval(timer);
+  editing = null; state.proposals = []; state.users = []; state.user_id = null; $('candidates').replaceChildren();
   state.name = ''; state.items = []; state.messages = [];
   $('messages').replaceChildren(); $('events').replaceChildren(); $('taskList').replaceChildren();
   $('editor').close(); $('body').value = ''; pendingMessage = null;
@@ -40,6 +41,7 @@ function showView(next) {
 }
 function render() {
   if (view === 'chat') {
+    renderCandidates();
     const list = $('messages');
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
     list.replaceChildren(...state.messages.map(m => {
@@ -58,7 +60,7 @@ function render() {
   list.replaceChildren();
   for (const item of rows) {
     const row = node('article','','row'), details = node('div','');
-    details.append(node('small',[item.day || '期限なし', item.clock, item.done ? '完了' : ''].filter(Boolean).join(' · ')),node('p',item.title));
+    details.append(node('small',[item.day || '期限なし', item.clock, ownerName(item.owner), item.done ? '完了' : ''].filter(Boolean).join(' · ')),node('p',item.title));
     if (item.note) details.append(node('small',item.note));
     const edit = node('button','編集');
     edit.onclick = () => openItem(item);
@@ -119,10 +121,48 @@ $('composer').onsubmit = e => {
     pendingMessage = null; await refresh(); $('messages').scrollTop = $('messages').scrollHeight;
   });
 };
+function ownerName(id) {
+  return state.users.find(person => person.id === id)?.name || '';
+}
+async function reviewAction(item, action, draft) {
+  await request('proposals',{id:item.id,version:item.version,action,draft});
+}
+function renderCandidates() {
+  const box = $('candidates');
+  box.replaceChildren();
+  $('review').hidden = !state.proposals.length;
+  for (const item of state.proposals) {
+    const card = node('article','');
+    card.append(node('small',(item.kind === 'task' ? 'タスク' : '予定') + (item.updating ? 'の変更' : 'の候補')),
+                node('p',item.title),node('small',[item.day,item.clock,ownerName(item.owner)].filter(Boolean).join(' · ')));
+    if (item.note) card.append(node('p',item.note));
+    for (const proof of item.evidence) {
+      card.append(node('p',ownerName(proof.user_id) + '「' + proof.quote + '」'));
+    }
+    const edit = node('button','修正');
+    edit.onclick = () => openItem({...item,proposal:true});
+    card.append(edit);
+    for (const [action,label] of [['reject','却下'],['approve','承認']]) {
+      const button = node('button',label);
+      if (action === 'approve' && item.owner && item.owner !== state.user_id) {
+        button.disabled = true;
+        button.textContent = ownerName(item.owner) + 'の承認待ち';
+      }
+      button.onclick = () => run(button,async () => {
+        await reviewAction(item,action); await refresh(true);
+      });
+      card.append(button);
+    }
+    box.append(card);
+  }
+}
 function openItem(item) {
   editing = {...item};
   const form = $('itemForm');
   for (const key of ['title','day','clock','note']) form.elements[key].value = item[key] || '';
+  $('assigneeLabel').hidden = !(item.proposal && item.kind === 'task');
+  form.elements.owner.replaceChildren(new Option('未指定',''), ...state.users.map(u => new Option(u.name,String(u.id))));
+  form.elements.owner.value = item.owner ? String(item.owner) : '';
   form.elements.day.required = item.kind === 'event';
   $('dayLabel').firstElementChild.textContent = item.kind === 'event' ? '日付' : '期限（任意）';
   $('editTitle').textContent = (item.kind === 'event' ? '予定' : 'タスク') + (item.version ? 'を編集' : 'を追加');
@@ -132,7 +172,12 @@ $('itemForm').onsubmit = e => {
   e.preventDefault();
   const item = {...editing,...Object.fromEntries(new FormData(e.target)),done:Boolean(editing.done)};
   run(e.submitter,async () => {
-    await request('items',item);
+    if (editing.proposal) {
+      await reviewAction(editing,'edit',{...item,owner:item.owner ? Number(item.owner) : null});
+    } else {
+      delete item.owner;
+      await request('items',item);
+    }
     if (item.kind === 'event') $('month').value = item.day.slice(0,7);
     $('editor').close(); await refresh(true);
   },$('editError'));

@@ -19,6 +19,8 @@ import ssl
 import time
 import uuid
 
+from . import proposals
+
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = ROOT.parent / 'data' / 'patoma.sqlite3'
 SESSION_SECONDS = 7 * 86400
@@ -133,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         if cookie is not None:
-            self.send_header('Set-Cookie', f'__Host-patoma={cookie}; Max-Age={SESSION_SECONDS if cookie else 0}; Path=/; HttpOnly; Secure; SameSite=Strict')
+            self.send_header('Set-Cookie', f'{self.server.cookie_name}={cookie}; Max-Age={SESSION_SECONDS if cookie else 0}; Path=/; HttpOnly; Secure; SameSite=Strict')
         self.end_headers()
         self.wfile.write(body)
 
@@ -143,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
             jar.load(self.headers.get('Cookie', ''))
         except CookieError:
             return ''
-        token = jar.get('__Host-patoma')
+        token = jar.get(self.server.cookie_name)
         return hashlib.sha256(token.value.encode()).hexdigest() if token else ''
 
     def login(self, db, data):
@@ -183,7 +185,12 @@ class Handler(BaseHTTPRequestHandler):
             messages = db.execute('SELECT m.id,u.name,m.body,m.created FROM messages m JOIN users u ON u.id=m.user_id ORDER BY m.rowid DESC LIMIT 200')
             chat = list(reversed([dict(row) for row in messages]))
             items = [dict(row) for row in db.execute('SELECT * FROM items ORDER BY day,clock,title,id')]
-            return {'name': user['name'], 'messages': chat, 'items': items}, None
+            return {'name': user['name'], 'messages': chat, 'items': items, 'user_id':user['id'],
+                    'users':[dict(r) for r in db.execute('SELECT id,name FROM users ORDER BY id')],
+                    'proposals':proposals.pending(db)}, None
+        if self.command == 'POST' and self.path == '/api/proposals':
+            proposals.decide(db,user['id'],data,item_values,Problem)
+            return {}, None
         if self.command != 'POST':
             raise Problem(404, '画面が見つかりません。')
         if self.path == '/api/logout':
@@ -197,18 +204,24 @@ class Handler(BaseHTTPRequestHandler):
             raise Problem(400, 'IDを確認してください。') from None
         if self.path == '/api/messages':
             body = field(data, 'body', 4000)
-            db.execute('INSERT INTO messages VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING',
+            inserted = db.execute('INSERT INTO messages VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING',
                        (key, user['id'], body, int(time.time())))
+            if inserted.rowcount:
+                proposals.enqueue(db,key,body)
             existing = db.execute('SELECT user_id,body FROM messages WHERE id=?', (key,)).fetchone()
             if tuple(existing) != (user['id'], body):
                 raise Problem(409, '送信内容が競合しました。')
         else:
+            if data.get('owner') is not None:
+                current = db.execute('SELECT owner FROM items WHERE id=?',(key,)).fetchone()
+                if not current or data['owner'] != current['owner']:
+                    raise Problem(403,'担当の確定には本人の承認が必要です。')
             values = item_values(data)
             version = data.get('version')
             if type(version) is not int or not 0 <= version < 2**63-1:
                 raise Problem(400, '版番号を確認してください。')
             if version == 0:
-                inserted = db.execute('INSERT INTO items VALUES(?,?,?,?,?,?,?,1) ON CONFLICT(id) DO NOTHING',
+                inserted = db.execute('INSERT INTO items(id,kind,title,day,clock,note,done,version) VALUES(?,?,?,?,?,?,?,1) ON CONFLICT(id) DO NOTHING',
                                       (key, *values))
                 if not inserted.rowcount:
                     row = db.execute('SELECT kind,title,day,clock,note,done,version FROM items WHERE id=?', (key,)).fetchone()
@@ -260,8 +273,13 @@ def make_server(path, host, port, cert, key):
         raise ValueError('ループバックまたは家庭内LANのIPv4を指定してください。')
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(cert, key)
+    with closing(connection(path)) as db, db:
+        proposals.migrate(db)
     server = ThreadingHTTPServer((host, port), Handler)
     server.tls = tls
+    # Cookies are shared across ports. Keep independent household/trial databases separate.
+    namespace = hashlib.sha256(os.fsencode(path.resolve())).hexdigest()[:16]
+    server.cookie_name = f'__Host-patoma-{namespace}'
     server.db_path = path
     server.origin = f'https://{host}' + (f':{server.server_port}' if server.server_port != 443 else '')
     return server

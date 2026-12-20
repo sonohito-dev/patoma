@@ -22,7 +22,7 @@ PATOMA は [Apache License 2.0](LICENSE)（SPDX `Apache-2.0`）を採用して�
 
 ## 研究と設計を読む
 
-共有基盤はPi 5上でAIから独立して動作します。後続工程でAIは明示呼出しに応答し、通常の会話からは予定・タスクの承認候補を作ります。家庭情報の記憶を扱い、Contextualの自発発話は初期無効とします。[初期提供範囲の決定](docs/adr/0007-initial-mvp.md)
+共有基盤はPi 5上でAIから独立して動作します。架空の固定出力で、会話から予定・タスクの候補を作り、人が承認する経路を試せます。実モデルでの抽出と明示呼出しへの応答は後続工程です。家庭情報の記憶を扱い、Contextualの自発発話は初期無効とします。[初期提供範囲の決定](docs/adr/0007-initial-mvp.md)
 
 - [開発記録と記録方法](docs/development/README.md) · [技術判断の一覧（ADR）](docs/adr/README.md)
 - [v0.1 — 予備測定・小型モデル比較・互換性](docs/research/llm-v01.md) · [v0.2 — ハーネス適合性](docs/research/llm-v02.md) · [v0.3 — 小規模動作確認](docs/research/llm-v03.md) · [v0.1・v0.2 の再現手順](benchmarks/llm/README.md)

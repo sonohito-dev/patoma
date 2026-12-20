@@ -4,7 +4,7 @@ A little more room for life. — 暮らしに、もう少し余白を。
 
 **PATOMA（パトマ）** は、家族向けAIコンパニオンの開発と、小型LLM・専用エージェントハーネスの研究を進めるOSSプロジェクトです。家族の会話から予定やタスクを整理し、手入力や管理の負担を減らすことを目指します。AIが変更を提案し、人が内容を確かめて承認します。
 
-**開発初期段階**です。現在の成果は設計仕様と、Raspberry Pi 5 上で小型LLMと専用エージェントハーネスを組み合わせた検証です。利用者向けアプリは設計段階にあります。
+**開発初期段階**です。現在の成果は設計仕様と、Raspberry Pi 5 上で小型LLMと専用エージェントハーネスを組み合わせた検証です。Phase 1の研究を区切り、初期MVPの提供範囲と実装順を決定しました。利用者向けアプリは未実装です。
 
 ## 開発方針
 
@@ -22,14 +22,15 @@ PATOMA は [Apache License 2.0](LICENSE)（SPDX `Apache-2.0`）を採用して�
 
 ## 研究と設計を読む
 
-現在は Raspberry Pi 5 を基準とする Self-hosted 版に集中しています。
+初期版ではPi 5上に、スマホから使う家族チャット・共有カレンダー・タスクを実装する計画です。AIは明示呼出しに応答し、通常の会話からは予定・タスクの承認候補を作ります。家庭情報の記憶を扱い、Contextualの自発発話は初期無効とします。[初期提供範囲の決定](docs/adr/0007-initial-mvp.md)
 
 - [開発記録と記録方法](docs/development/README.md) · [技術判断の一覧（ADR）](docs/adr/README.md)
-- [v0.1 — 予備測定・小型モデル比較・互換性](docs/research/llm-v01.md) · [v0.2 — ハーネス適合性](docs/research/llm-v02.md) · [実験の再現手順](benchmarks/llm/README.md)
-- 設計ベースライン v0.2 — [MVP要件](REQUIREMENTS.md) · [構成案](ARCHITECTURE.md) · [ロードマップ](ROADMAP.md) · [開発指針](AGENTS.md)
+- [v0.1 — 予備測定・小型モデル比較・互換性](docs/research/llm-v01.md) · [v0.2 — ハーネス適合性](docs/research/llm-v02.md) · [v0.3 — 小規模動作確認](docs/research/llm-v03.md) · [v0.1・v0.2 の再現手順](benchmarks/llm/README.md)
+- [Phase 1の成果と再現範囲](docs/research/phase1.md)
+- 初期MVPの設計 — [MVP要件](REQUIREMENTS.md) · [構成案](ARCHITECTURE.md) · [ロードマップ](ROADMAP.md) · [開発指針](AGENTS.md)
 
 ## English overview
 
 PATOMA is an early-stage, local-first, self-hosted and privacy-first family AI project. It aims to turn everyday conversations into proposed schedules and tasks that people review and approve. **PATOMA** is the official product name. **Sora** is a working name for a configurable companion.
 
-We plan to build in public, sharing design decisions, experiments and failures while keeping household data private. The repository currently contains specifications and small-LLM benchmarks with a dedicated agent harness. Sonohito AI & Development develops and maintains PATOMA under the [Apache License 2.0](LICENSE). [External models and runtimes](THIRD_PARTY.md) have their own terms. We are focusing on the self-hosted edition for Raspberry Pi 5. Both research reports above include English summaries.
+We plan to build in public, sharing design decisions, experiments and failures while keeping household data private. The repository currently contains specifications and small-LLM benchmarks with a dedicated agent harness. Sonohito AI & Development develops and maintains PATOMA under the [Apache License 2.0](LICENSE). [External models and runtimes](THIRD_PARTY.md) have their own terms. We are focusing on the self-hosted edition for Raspberry Pi 5. The research reports above include English summaries.

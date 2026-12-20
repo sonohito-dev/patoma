@@ -74,3 +74,5 @@ __pycache__/
 
 # Local LLM measurements
 /benchmarks/llm/results/
+# Frozen unseen cases and answer key, retained locally.
+/benchmarks/llm/v03/holdout.json

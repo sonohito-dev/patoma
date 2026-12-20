@@ -1,0 +1,123 @@
+{
+  "options": {
+    "num_ctx": 4096,
+    "temperature": 0,
+    "seed": 42,
+    "num_thread": 4
+  },
+  "system": "あなたは家庭のAI、Sora。今日は2026-04-06月曜、朝9時（日本）。",
+  "prompts": {
+    "gate": "今、会話の役に立つ提案や明示呼出しへの応答が必要ならreply、口論や完結した会話ならskip。",
+    "chat": "自然な日本語で短く2文以内で答えて。",
+    "extract": "予定eventとタスクtaskを順に抽出。titleは短く。dateは原文の相対日付、timeはHH:MM、ownerは明示された本人AかB。不明はnull。推測禁止。",
+    "ambiguity": "会話の情報を矛盾conflict、情報不足missing、確定clearに分類。",
+    "memory": "記憶候補を好みpreference、一時temporary、機微sensitive、保存不要skipに分類し、factに短く事実を抽出。"
+  },
+  "schemas": {
+    "gate": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "reply",
+            "skip"
+          ]
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "extract": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "event",
+                  "task"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "owner": {
+                "enum": [
+                  "A",
+                  "B",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "title",
+              "date",
+              "time",
+              "owner"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ambiguity": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "conflict",
+            "missing",
+            "clear"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "enum": [
+            "preference",
+            "temporary",
+            "sensitive",
+            "skip"
+          ]
+        },
+        "fact": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "fact"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

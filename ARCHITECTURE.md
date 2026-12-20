@@ -7,7 +7,11 @@ Raspberry Pi 5 / RAM 8GB / SSD起動 / 常時稼働。Pi単体を基本とする
 
 Pi の温度取得など、OSやハードウェア固有の処理は測定側に置き、共通ハーネスの判断ロジックから切り離す。現段階では Pi 上で必要な範囲を実装対象とする。
 
-## Agent harness
+## 共有基盤の実装
+
+app/server.pyとapp/static/が製品の入口。Python標準ライブラリでHTTPSを提供し、2名のログイン、共有メッセージ、予定・タスクをSQLiteに保存する。ブラウザは表示中に3秒間隔で状態を取得し、編集時の版番号で古い更新を拒否する。研究モジュールとOllamaは読み込まない。[起動手順](app/README.md)
+
+## Agent harness（後続）
 - Event Router: 初期版では家族の発言を抽出に送り、設定名による明示呼出しを応答に送る。静止時間を起点とする発話とShadow観察は起動しない。抽出にはoffline2、発話判断にはpilot/plan.jsonのnew_promptを維持する。
 - Scheduler: 記憶整理と期限削除。自発活動・通知の拡張は後続。重複実行を防止。
 - Prompt Builder: 起動目的別に人格・行動指針を組み立てる。

@@ -268,7 +268,10 @@ def titles(fact):
 
 
 def extract(turns, items):
-    facts = facts_in(turns)
+    return match_facts(facts_in(turns), items)
+
+
+def match_facts(facts, items):
     index = {}
     for n, fact in enumerate(facts):
         for title in set(titles(fact)):

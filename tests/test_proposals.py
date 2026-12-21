@@ -104,13 +104,13 @@ class ProposalTests(unittest.TestCase):
                 proposals.process_one(db,interrupt)
         self.drain()
         p, = self.state(a)['proposals']
-        self.send('時刻は11時に変更。',a)
+        self.send('読書会は11時に変更。',a)
         self.assertEqual(self.decide(p,'approve',a),409)
         self.drain()
         self.assertEqual(self.decide(p,'approve',a),409)
         p, = self.state(a)['proposals']
         self.assertEqual(self.decide(p,'reject',a),200)
-        self.send('時刻は12時に変更。',a)
+        self.send('読書会は12時に変更。',a)
         self.drain()
         self.assertFalse(self.state(a)['proposals'])
         self.assertFalse(self.state(a)['items'])
@@ -144,3 +144,25 @@ class ProposalTests(unittest.TestCase):
         self.send('明日10時に読書会。',a)
         self.assertEqual(len(self.state(a)['messages']),2)
         start_and_wait(3)
+
+    def test_manual_operations_during_failed_revision(self):
+        a = self.login(0)
+        self.send('明日10時に読書会。',a)
+        self.drain()
+        old, = self.state(a)['proposals']
+        self.send('読書会は11時に変更。',a)
+        with closing(connection(self.path)) as db:
+            def timeout(conn,job):
+                raise TimeoutError
+            for _ in range(3):
+                proposals.process_one(db,timeout)
+        self.assertEqual(self.decide(old,'approve',a),409)
+        self.send('架空の連絡です。',a)
+        item = dict(id=str(uuid.uuid4()),kind='task',title='架空の手入力',day='',clock='',
+                    note='',done=False,version=0)
+        self.assertEqual(self.call('/api/items',item,a)[0],200)
+        self.drain()
+        state = self.state(a)
+        self.assertEqual([r['id'] for r in state['items']],[item['id']])
+        self.assertEqual(len(state['messages']),3)
+        self.assertEqual(state['proposals'],[])

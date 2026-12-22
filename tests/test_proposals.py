@@ -128,7 +128,7 @@ class ProposalTests(unittest.TestCase):
             db.execute('DROP TRIGGER simulate_failure')
         self.assertEqual(self.call('/api/messages',payload,a)[0],200)
         def start_and_wait(count):
-            proc = subprocess.Popen([sys.executable,'-B','-m','app.worker','--db',str(self.path)])
+            proc = subprocess.Popen([sys.executable,'-B','-m','app.worker','--model','fixed','--db',str(self.path)])
             try:
                 limit = time.monotonic()+8
                 while time.monotonic()<limit:

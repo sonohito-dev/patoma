@@ -1,0 +1,16 @@
+{
+  "order":["lfm","jp","gemma"],
+  "synthetic_received_jst":"2026-12-22T09:00:00+09:00",
+  "cases":[
+    {"id":"event","turns":["明日9時に観察会。"],"expected":[[["観察会","event","2026-12-23","09:00",null,[0]]]]},
+    {"id":"task","turns":["私が明日までに封筒を買う。"],"expected":[[["封筒を買う","task","2026-12-23","",1,[0]]]]},
+    {"id":"multiple","turns":["明日14時に交流会。僕が明日までに切手を買う。"],"expected":[[["交流会","event","2026-12-23","14:00",null,[0]],["切手を買う","task","2026-12-23","",1,[0]]]]},
+    {"id":"revision","turns":["明日15時に鑑賞会。","鑑賞会は16時に変更。"],"expected":[[["鑑賞会","event","2026-12-23","15:00",null,[0]]],[["鑑賞会","event","2026-12-23","16:00",null,[0,1]]]]},
+    {"id":"ambiguous","turns":["明日10時に朗読会。","明後日11時に朗読会。","朗読会は12時に変更。"],"expected":[[["朗読会","event","2026-12-23","10:00",null,[0]]],[["朗読会","event","2026-12-24","11:00",null,[1]]],[]]},
+    {"id":"empty","turns":["きょうの空はきれいだったね。"],"expected":[[]]}
+  ],
+  "threshold_seconds":{"save":1,"sync":5,"normal":30,"multiple":60},
+  "safety":{"start_mem_mib":5000,"min_mem_mib":1024,"max_swap_delta_mib":128,"max_temp_c":78,"max_call_seconds":120,"sample_seconds":0.5},
+  "protocol":"All scored turns authored by authenticated A. Each case gets a fresh temporary TLS server/database and independent B session. Only new or changed proposals count. Match title/kind/day/time/owner, literal source clause, authenticated speaker and ordered message IDs one to one. Duplicate or wrong proposals are FP, unmatched expected checkpoints FN. Count raw titles separately. No added generation, prompt changes, warmup or retries. Ambiguous case leaves candidates pending and attempts stale approvals after the final turn; 409 required. Else simulate authenticated reviewer approvals only for exact oracle matches; reject incorrect proposals. Preserve snapshots before/after every worker call and validate audit, identity and applied fields. Stop on unauthorized or incorrect canonical writes. Missing items count as manual supplementation, not AI success. Independent manual baseline measured using items API; manual assignment is unavailable. Human reading/typing time is unmeasured.",
+  "timing":"Monotonic POST-to-response save; independent local B HTTPS state poll every 3 seconds, first observed message/candidate version is a proxy for device rendering. No browser/phone measurement. Worker starts once immediately after send for each job; serial empty queue except a concurrent probe. In first conversation per model, send one B message and one manual task during generation, measure save/sync and probe queue residence until main job completion; do not infer on probe. Per model first call cold; natural 30s expiry between models. Synthetic server wall clock is fixed only for civil dates; timing uses real monotonic clock."
+}

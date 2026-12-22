@@ -1,12 +1,14 @@
-"""Run the local fixture worker or schedule recovery for a failed job."""
+"""Run the local extraction worker or schedule recovery for a failed job."""
 import argparse
+from functools import partial
 from contextlib import closing
 from pathlib import Path
 import sqlite3
 import sys
 import time
 
-from .proposals import migrate, process_one, recover
+from . import ollama
+from .proposals import evaluate, migrate, process_one, recover
 from .server import connection
 
 
@@ -27,10 +29,17 @@ def run(db, work=process_one, sleep=time.sleep):
             sleep(.5)
 
 
+def model_work(key, observe=None):
+    adapter = partial(ollama.generate,key,observe=observe)
+    return partial(process_one,evaluator=partial(evaluate,adapter=adapter))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--db', required=True, type=Path)
     parser.add_argument('--recover', type=int, metavar='SEQ', help='requeue a failed job and its subsequent revisions, then exit')
+    parser.add_argument('--model', choices=(*ollama.MODELS, 'fixed'), default='jp',
+                        help='local extraction model (default: jp); fixed uses trial responses')
     args = parser.parse_args()
     if not args.db.is_file():
         parser.error('初期化済みのDBを指定してください。')
@@ -42,7 +51,7 @@ def main():
                 if not recover(db,args.recover):
                     parser.error('恒久失敗のジョブ番号を指定してください。')
                 return
-            run(db)
+            run(db,process_one if args.model == 'fixed' else model_work(args.model))
     except sqlite3.DatabaseError as exc:
         sys.exit('保存先を確認してください。 ' + getattr(exc,'sqlite_errorname','database_error'))
 
